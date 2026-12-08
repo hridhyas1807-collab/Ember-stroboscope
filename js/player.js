@@ -58,6 +58,69 @@
       this.aimAngle = Math.atan2(input.mouse.y - cy, input.mouse.x - cx);
     }
 
+    applyPhysics(platforms, bounds, input, dt) {
+      if (!this.alive) return;
+
+      if (input.isJumpPressed() && this.onGround) {
+        this.vy = this.jumpForce;
+        this.onGround = false;
+        if (EmberGame.audio) {
+          EmberGame.audio.playJump();
+        }
+      }
+
+      this.vy = Math.min(this.vy + this.gravity * dt, 780);
+
+      // Horizontal step
+      this.x += this.vx * dt;
+      if (this.x < 0) this.x = 0;
+      if (this.x + this.width > bounds.width) {
+        this.x = bounds.width - this.width;
+      }
+
+      for (const plat of platforms) {
+        if (this._overlaps(plat)) {
+          if (this.vx > 0) {
+            this.x = plat.x - this.width;
+          } else if (this.vx < 0) {
+            this.x = plat.x + plat.w;
+          }
+        }
+      }
+
+      // Vertical step
+      this.y += this.vy * dt;
+      this.onGround = false;
+
+      for (const plat of platforms) {
+        if (this._overlaps(plat)) {
+          if (this.vy > 0) {
+            this.y = plat.y - this.height;
+            this.vy = 0;
+            this.onGround = true;
+          } else if (this.vy < 0) {
+            this.y = plat.y + plat.h;
+            this.vy = 0;
+          }
+        }
+      }
+
+      // Falling off bottom of room
+      if (this.y > bounds.height + 40) {
+        this.health = 0;
+        this.alive = false;
+      }
+    }
+
+    _overlaps(rect) {
+      return (
+        this.x < rect.x + rect.w &&
+        this.x + this.width > rect.x &&
+        this.y < rect.y + rect.h &&
+        this.y + this.height > rect.y
+      );
+    }
+
     render(ctx) {
       if (!this.alive) return;
 
