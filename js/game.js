@@ -35,6 +35,20 @@
       this.levers = [];
       this.exitDoor = null;
       this.tutorialText = "";
+      this.gameOverReason = "";
+    }
+
+    triggerGameOver(reason) {
+      if (this.state !== STATES.PLAYING) return;
+      this.gameOverReason = reason || "You succumbed to the blacksmith's chamber.";
+      this.state = STATES.GAME_OVER;
+      if (EmberGame.ui) {
+        EmberGame.ui.showGameOver(this.gameOverReason);
+      }
+    }
+
+    restartLevel() {
+      this.loadLevel(this.currentLevelIndex);
     }
 
     start() {

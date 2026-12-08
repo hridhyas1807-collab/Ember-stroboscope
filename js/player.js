@@ -112,6 +112,23 @@
       }
     }
 
+    takeDamage(amount, knockbackX = 0) {
+      if (!this.alive || this.invulnTimer > 0) return false;
+      this.health = Math.max(0, this.health - amount);
+      this.invulnTimer = 1.1;
+      this.vy = -240;
+      if (knockbackX !== 0) {
+        this.vx = knockbackX;
+      }
+      if (EmberGame.audio) {
+        EmberGame.audio.playDamage();
+      }
+      if (this.health <= 0) {
+        this.alive = false;
+      }
+      return true;
+    }
+
     _overlaps(rect) {
       return (
         this.x < rect.x + rect.w &&
