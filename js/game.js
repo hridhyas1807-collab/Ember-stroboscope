@@ -36,6 +36,81 @@
       this.exitDoor = null;
       this.tutorialText = "";
       this.gameOverReason = "";
+      this.unlockedLevel = this.loadProgress();
+    }
+
+    loadProgress() {
+      try {
+        const saved = localStorage.getItem("ember_stroboscope_unlocked");
+        const val = saved ? parseInt(saved, 10) : 1;
+        return Number.isFinite(val) && val >= 1 ? Math.min(3, val) : 1;
+      } catch (e) {
+        return 1;
+      }
+    }
+
+    saveProgress(levelNum) {
+      this.unlockedLevel = Math.max(this.unlockedLevel, Math.min(3, levelNum));
+      try {
+        localStorage.setItem("ember_stroboscope_unlocked", String(this.unlockedLevel));
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    isLevelUnlocked(index) {
+      return index + 1 <= this.unlockedLevel;
+    }
+
+    loadLevel(index) {
+      const levels = EmberGame.LEVELS || [];
+      if (index < 0 || index >= levels.length) return;
+      if (!this.isLevelUnlocked(index)) return;
+
+      const lvl = levels[index];
+      this.currentLevelIndex = index;
+      this.level = lvl;
+      this.elapsedTime = 0;
+      this.cameraShake = 0;
+      this.tutorialText = lvl.tutorial || "";
+
+      this.player = new EmberGame.Player(lvl.spawn.x, lvl.spawn.y);
+      this.stroboscope = new EmberGame.StroboscopeSystem(lvl.nodes || []);
+      this.gears = (lvl.gears || []).map((g) => new EmberGame.Gear(g));
+      this.water = new EmberGame.WaterSystem({
+        roomHeight: this.height,
+        startY: lvl.water.startY,
+        minY: lvl.water.minY,
+        riseSpeed: lvl.water.riseSpeed,
+      });
+      this.levers = (lvl.levers || []).map((l) => new EmberGame.ControlLever(l));
+      this.hazards = (lvl.hazards || []).map((h) => new EmberGame.CharcoalDraft(h));
+      this.exitDoor = lvl.exitDoor ? { ...lvl.exitDoor } : null;
+
+      this.state = STATES.PLAYING;
+      if (EmberGame.ui) {
+        EmberGame.ui.hideOverlay();
+      }
+    }
+
+    completeLevel() {
+      if (this.state !== STATES.PLAYING) return;
+      if (EmberGame.audio) {
+        EmberGame.audio.playLevelComplete();
+      }
+      const nextNum = this.currentLevelIndex + 2;
+      if (nextNum <= 3) {
+        this.saveProgress(nextNum);
+        this.state = STATES.LEVEL_COMPLETE;
+        if (EmberGame.ui) {
+          EmberGame.ui.showLevelComplete(this.level, this.elapsedTime);
+        }
+      } else {
+        this.state = STATES.VICTORY;
+        if (EmberGame.ui) {
+          EmberGame.ui.showVictory(this.elapsedTime);
+        }
+      }
     }
 
     triggerGameOver(reason) {
