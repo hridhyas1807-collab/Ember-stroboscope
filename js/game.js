@@ -37,6 +37,18 @@
       this.tutorialText = "";
       this.gameOverReason = "";
       this.unlockedLevel = this.loadProgress();
+      this.input = null;
+      this.particles = EmberGame.ParticleSystem ? new EmberGame.ParticleSystem() : null;
+    }
+
+    togglePause() {
+      if (this.state === STATES.PLAYING) {
+        this.state = STATES.PAUSED;
+        if (EmberGame.ui) EmberGame.ui.showPause();
+      } else if (this.state === STATES.PAUSED) {
+        this.state = STATES.PLAYING;
+        if (EmberGame.ui) EmberGame.ui.hideOverlay();
+      }
     }
 
     loadProgress() {
@@ -148,6 +160,114 @@
       if (this.cameraShake > 0) {
         this.cameraShake = Math.max(0, this.cameraShake - dt * 18);
       }
+
+      if (this.particles) {
+        this.particles.update(dt, this.width, this.height);
+      }
+
+      if (this.player && this.input) {
+        this.player.updateMovement(this.input, dt);
+
+        if (this.input.isFlashPressed() && this.stroboscope) {
+          const res = this.stroboscope.triggerFlash(this.player);
+          if (res.newlyActivated > 0 && this.stroboscope.allActive()) {
+            for (const g of this.gears) {
+              g.freeze();
+            }
+            if (EmberGame.audio) EmberGame.audio.playFreeze();
+          }
+        }
+
+        if (this.input.isInteractPressed()) {
+          for (const lever of this.levers) {
+            if (lever.canActivate(this.player)) {
+              lever.activated = true;
+              for (const g of this.gears) {
+                g.freeze();
+              }
+              if (EmberGame.audio) EmberGame.audio.playFreeze();
+            }
+          }
+        }
+
+        const activePlatforms = [...(this.level.platforms || [])];
+        for (const g of this.gears) {
+          const safeRect = g.getSafePlatformRect();
+          if (safeRect) activePlatforms.push(safeRect);
+        }
+
+        this.player.applyPhysics(
+          activePlatforms,
+          { width: this.width, height: this.height },
+          this.input,
+          dt
+        );
+      }
+
+      if (this.stroboscope) {
+        this.stroboscope.update(dt);
+      }
+
+      for (const g of this.gears) {
+        g.update(dt);
+        if (g.checkPlayerCollision(this.player)) {
+          if (this.player.takeDamage(35, this.player.x < g.x ? -180 : 180)) {
+            this.cameraShake = 8;
+          }
+        }
+      }
+
+      if (this.water) {
+        this.water.update(dt);
+        if (this.water.isPlayerSubmerged(this.player)) {
+          this.player.health = 0;
+          this.player.alive = false;
+          this.triggerGameOver("Submerged by rising water.");
+        }
+      }
+
+      for (const lever of this.levers) {
+        lever.update(this.water, this.elapsedTime);
+      }
+
+      for (const h of this.hazards) {
+        h.update(dt);
+        if (h.checkPlayerCollision(this.player)) {
+          if (this.player.takeDamage(h.damage, this.player.facing * -160)) {
+            this.cameraShake = 7;
+          }
+        }
+      }
+
+      if (this.player && !this.player.alive && this.state === STATES.PLAYING) {
+        this.triggerGameOver("You fell in the blacksmith's chamber.");
+      }
+
+      // Check exit door
+      if (
+        this.exitDoor &&
+        this.player &&
+        this.player.alive &&
+        this.stroboscope &&
+        this.stroboscope.allActive()
+      ) {
+        const d = this.exitDoor;
+        if (
+          this.player.x < d.x + d.w &&
+          this.player.x + this.player.width > d.x &&
+          this.player.y < d.y + d.h &&
+          this.player.y + this.player.height > d.y
+        ) {
+          this.completeLevel();
+        }
+      }
+
+      if (EmberGame.ui) {
+        EmberGame.ui.updateHUD();
+      }
+      if (this.input) {
+        this.input.endFrame();
+      }
     }
 
     render() {
@@ -172,6 +292,37 @@
       this._renderBackground(ctx);
       this._renderPlatforms(ctx);
       this._renderExitDoor(ctx);
+
+      for (const lever of this.levers) {
+        lever.render(ctx);
+      }
+      for (const g of this.gears) {
+        g.render(ctx);
+      }
+      if (this.stroboscope) {
+        this.stroboscope.render(ctx, this.player);
+      }
+      for (const h of this.hazards) {
+        h.render(ctx);
+      }
+      if (this.player) {
+        this.player.render(ctx);
+      }
+      if (this.particles) {
+        this.particles.render(ctx);
+      }
+      if (this.water) {
+        this.water.render(ctx, this.width);
+      }
+
+      if (this.tutorialText && this.state === STATES.PLAYING) {
+        ctx.fillStyle = "rgba(15, 17, 24, 0.78)";
+        ctx.fillRect(16, 18, this.width - 32, 28);
+        ctx.fillStyle = "#ffb347";
+        ctx.font = "600 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(this.tutorialText, this.width / 2, 36);
+      }
 
       ctx.restore();
     }
