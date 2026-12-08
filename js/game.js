@@ -102,6 +102,7 @@
       this.state = STATES.PLAYING;
       if (EmberGame.ui) {
         EmberGame.ui.hideOverlay();
+        EmberGame.ui.updateHUD();
       }
     }
 
