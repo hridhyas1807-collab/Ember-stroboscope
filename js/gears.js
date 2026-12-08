@@ -28,6 +28,30 @@
       this.angle = (this.angle + this.angularSpeed * dt) % (Math.PI * 2);
     }
 
+    freeze(duration) {
+      this.frozen = true;
+      this.freezeTimer = duration || this.freezeDuration;
+      this.angle = this.safeGapAngle;
+    }
+
+    getSafePlatformRect() {
+      if (!this.frozen) return null;
+      return {
+        x: this.x - this.radius * 0.72,
+        y: this.y - this.radius - 6,
+        w: this.radius * 1.44,
+        h: 12,
+      };
+    }
+
+    checkPlayerCollision(player) {
+      if (this.frozen || !player || !player.alive) return false;
+      const px = player.x + player.width / 2;
+      const py = player.y + player.height / 2;
+      const dist = Math.hypot(px - this.x, py - this.y);
+      return dist < this.radius + 10;
+    }
+
     render(ctx) {
       ctx.save();
       ctx.translate(this.x, this.y);
@@ -98,6 +122,16 @@
       ctx.fill();
 
       ctx.restore();
+
+      if (this.frozen) {
+        ctx.save();
+        const ratio = Math.max(0, this.freezeTimer / this.freezeDuration);
+        ctx.fillStyle = "rgba(13, 15, 20, 0.8)";
+        ctx.fillRect(this.x - 24, this.y + this.radius + 14, 48, 6);
+        ctx.fillStyle = "#5ef2ff";
+        ctx.fillRect(this.x - 24, this.y + this.radius + 14, 48 * ratio, 6);
+        ctx.restore();
+      }
     }
   }
 
