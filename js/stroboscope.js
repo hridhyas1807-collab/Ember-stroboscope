@@ -16,7 +16,7 @@
       this.cooldownTimer = 0;
       this.flashPulses = [];
       this.flashRange = 240;
-      this.flashConeHalfAngle = Math.PI / 3.2; // ~56 deg half-angle
+      this.flashConeHalfAngle = Math.PI / 3.2;
     }
 
     getCooldownRatio() {
@@ -29,7 +29,9 @@
     }
 
     triggerFlash(player) {
-      if (!this.canFlash() || !player || !player.alive) return false;
+      if (!this.canFlash() || !player || !player.alive) {
+        return { flashed: false, newlyActivated: 0 };
+      }
 
       this.cooldownTimer = this.flashCooldown;
       const originX = player.x + player.width / 2 + Math.cos(player.aimAngle) * 16;
@@ -48,12 +50,48 @@
         EmberGame.audio.playFlash();
       }
 
-      return true;
+      const newlyActivated = this._checkNodeHits(originX, originY, player.aimAngle);
+      return { flashed: true, newlyActivated };
+    }
+
+    _checkNodeHits(ox, oy, aimAngle) {
+      let newlyActivated = 0;
+      for (const node of this.nodes) {
+        const dx = node.x - ox;
+        const dy = node.y - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= this.flashRange + node.radius) {
+          const angleToNode = Math.atan2(dy, dx);
+          let diff = angleToNode - aimAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          if (Math.abs(diff) <= this.flashConeHalfAngle + 0.15 || dist < 65) {
+            if (!node.active) {
+              node.active = true;
+              newlyActivated += 1;
+            }
+          }
+        }
+      }
+      return newlyActivated;
+    }
+
+    getActiveCount() {
+      return this.nodes.filter((n) => n.active).length;
+    }
+
+    allActive() {
+      return this.nodes.length > 0 && this.nodes.every((n) => n.active);
     }
 
     update(dt) {
       if (this.cooldownTimer > 0) {
         this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
+      }
+
+      for (const node of this.nodes) {
+        node.pulsePhase += dt * 3;
       }
 
       for (let i = this.flashPulses.length - 1; i >= 0; i--) {
@@ -66,8 +104,54 @@
       }
     }
 
+    renderNodes(ctx) {
+      for (const node of this.nodes) {
+        ctx.save();
+        const pulse = 0.75 + Math.sin(node.pulsePhase) * 0.25;
+
+        if (node.active) {
+          const glow = ctx.createRadialGradient(
+            node.x,
+            node.y,
+            4,
+            node.x,
+            node.y,
+            38
+          );
+          glow.addColorStop(0, "rgba(94, 242, 255, 0.75)");
+          glow.addColorStop(1, "rgba(94, 242, 255, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#1c202b";
+        ctx.strokeStyle = node.active ? "#5ef2ff" : "#ff6a1a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = node.active
+          ? `rgba(94, 242, 255, ${0.7 + pulse * 0.3})`
+          : `rgba(255, 106, 26, ${0.35 + pulse * 0.25})`;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#edf0f5";
+        ctx.font = "bold 10px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`N${node.id}`, node.x, node.y + 3.5);
+        ctx.restore();
+      }
+    }
+
     render(ctx, player) {
-      // Aim guide
+      this.renderNodes(ctx);
+
       if (player && player.alive) {
         const ox = player.x + player.width / 2 + Math.cos(player.aimAngle) * 18;
         const oy = player.y + player.height / 2 - 2 + Math.sin(player.aimAngle) * 18;
@@ -85,7 +169,6 @@
         ctx.restore();
       }
 
-      // Flash pulses
       for (const p of this.flashPulses) {
         ctx.save();
         const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.radius);
