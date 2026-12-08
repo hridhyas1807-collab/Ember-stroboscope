@@ -90,6 +90,71 @@
       ],
       exitDoor: { x: 870, y: 126, w: 42, h: 64 },
     },
+    {
+      id: 3,
+      name: "The Final Ember",
+      difficulty: "Hard",
+      description:
+        "Coordinate all three stroboscope nodes, freeze three fast gears, outrun rapidly rising water, and reach the final exit.",
+      tutorial:
+        "Activate N1, N2 & N3! Watch the 10s submerged lower lever and dodge all charcoal drafts.",
+      spawn: { x: 42, y: 425 },
+      water: { startY: 532, minY: 75, riseSpeed: 8.8 },
+      platforms: [
+        { x: 20, y: 475, w: 165, h: 24 },
+        { x: 205, y: 415, w: 115, h: 18 },
+        { x: 425, y: 365, w: 115, h: 18 },
+        { x: 650, y: 325, w: 115, h: 18 },
+        { x: 165, y: 270, w: 135, h: 18 },
+        { x: 405, y: 225, w: 130, h: 18 },
+        { x: 640, y: 180, w: 120, h: 18 },
+        { x: 800, y: 135, w: 140, h: 22 },
+      ],
+      nodes: [
+        { id: 1, x: 255, y: 345 },
+        { id: 2, x: 470, y: 165 },
+        { id: 3, x: 700, y: 125 },
+      ],
+      gears: [
+        {
+          x: 372,
+          y: 400,
+          radius: 44,
+          teeth: 10,
+          angularSpeed: 3.4,
+          safeGapAngle: -Math.PI / 2,
+          freezeDuration: 4.8,
+        },
+        {
+          x: 595,
+          y: 350,
+          radius: 46,
+          teeth: 12,
+          angularSpeed: -3.7,
+          safeGapAngle: -Math.PI / 2,
+          freezeDuration: 4.8,
+        },
+        {
+          x: 590,
+          y: 205,
+          radius: 44,
+          teeth: 10,
+          angularSpeed: 4.0,
+          safeGapAngle: -Math.PI / 2,
+          freezeDuration: 4.8,
+        },
+      ],
+      levers: [
+        { x: 130, y: 461, isLower: true, label: "LOWER LEVER" },
+        { x: 230, y: 256, isLower: false, label: "UPPER LEVER" },
+      ],
+      hazards: [
+        { x: 215, y: 394, width: 44, height: 15, axis: "x", minPos: 205, maxPos: 320, speed: 105 },
+        { x: 430, y: 344, width: 44, height: 15, axis: "x", minPos: 425, maxPos: 540, speed: 120 },
+        { x: 355, y: 200, width: 16, height: 42, axis: "y", minPos: 165, maxPos: 295, speed: 95 },
+      ],
+      exitDoor: { x: 875, y: 71, w: 42, h: 64 },
+    },
   ];
 
   EmberGame.LEVELS = LEVELS;
