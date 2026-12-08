@@ -178,6 +178,98 @@
         this.showMainMenu();
       });
     }
+
+    showPause() {
+      this.showOverlay(`
+        <h2 class="overlay-title">Paused</h2>
+        <p class="overlay-subtitle">The bellows chamber is held in stasis.</p>
+        ${this._controlsHtml()}
+        <div class="btn-row">
+          <button id="pause-resume" class="btn-primary">Resume</button>
+          <button id="pause-restart" class="btn-secondary">Restart Level</button>
+          <button id="pause-menu" class="btn-secondary">Main Menu</button>
+        </div>
+      `);
+
+      document.getElementById("pause-resume").addEventListener("click", () => {
+        this.engine.togglePause();
+      });
+      document.getElementById("pause-restart").addEventListener("click", () => {
+        this.engine.restartLevel();
+      });
+      document.getElementById("pause-menu").addEventListener("click", () => {
+        this.showMainMenu();
+      });
+    }
+
+    showLevelComplete(level, time) {
+      this.showOverlay(`
+        <h2 class="overlay-title">Chamber Cleared!</h2>
+        <p class="overlay-subtitle">
+          Level ${level.id}: <strong>${level.name}</strong> completed in <strong>${this.formatTime(
+        time
+      )}</strong>.
+        </p>
+        <div class="btn-row">
+          <button id="win-next" class="btn-primary">Next Chamber</button>
+          <button id="win-replay" class="btn-secondary">Replay</button>
+          <button id="win-menu" class="btn-secondary">Main Menu</button>
+        </div>
+      `);
+
+      document.getElementById("win-next").addEventListener("click", () => {
+        this.engine.loadLevel(this.engine.currentLevelIndex + 1);
+      });
+      document.getElementById("win-replay").addEventListener("click", () => {
+        this.engine.restartLevel();
+      });
+      document.getElementById("win-menu").addEventListener("click", () => {
+        this.showMainMenu();
+      });
+    }
+
+    showGameOver(reason) {
+      this.showOverlay(`
+        <h2 class="overlay-title" style="color: #e63946;">Chamber Lost</h2>
+        <p class="overlay-subtitle">${reason}</p>
+        <div class="btn-row">
+          <button id="go-retry" class="btn-primary">Retry Level (R)</button>
+          <button id="go-levels" class="btn-secondary">Select Level</button>
+          <button id="go-menu" class="btn-secondary">Main Menu</button>
+        </div>
+      `);
+
+      document.getElementById("go-retry").addEventListener("click", () => {
+        this.engine.restartLevel();
+      });
+      document.getElementById("go-levels").addEventListener("click", () => {
+        this.showLevelSelect();
+      });
+      document.getElementById("go-menu").addEventListener("click", () => {
+        this.showMainMenu();
+      });
+    }
+
+    showVictory(time) {
+      this.showOverlay(`
+        <h2 class="overlay-title">Final Victory!</h2>
+        <p class="overlay-subtitle">
+          You mastered all three Ember Stroboscope chambers and escaped the rising inferno!
+          <br />Final Chamber Time: <strong>${this.formatTime(time)}</strong>
+        </p>
+        <div class="btn-row">
+          <button id="vic-replay" class="btn-primary">Play Again</button>
+          <button id="vic-menu" class="btn-secondary">Main Menu</button>
+        </div>
+      `);
+
+      document.getElementById("vic-replay").addEventListener("click", () => {
+        this.engine.loadLevel(0);
+      });
+      document.getElementById("vic-menu").addEventListener("click", () => {
+        this.showMainMenu();
+      });
+    }
   }
 
   EmberGame.UIManager = UIManager;
