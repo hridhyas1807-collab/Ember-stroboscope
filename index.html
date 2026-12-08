@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0673: Ember Stroboscope</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="hud-bar">
+      <div class="hud-brand">
+        <span class="hud-code">G0673</span>
+        <span class="hud-title">Ember Stroboscope</span>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-item">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 - The First Spark</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">TIME</span>
+          <span id="hud-timer" class="hud-value">00:00</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">WATER</span>
+          <div class="meter-track">
+            <div id="hud-water-fill" class="meter-fill water-fill"></div>
+          </div>
+          <span id="hud-water-pct" class="hud-value">0%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">NODES</span>
+          <span id="hud-nodes" class="hud-value">0 / 2</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">GEARS</span>
+          <span id="hud-gears" class="hud-value status-spinning">SPINNING</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">FLASH</span>
+          <div class="meter-track">
+            <div id="hud-flash-fill" class="meter-fill flash-fill"></div>
+          </div>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">HEALTH</span>
+          <span id="hud-health" class="hud-value">100%</span>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-mute" class="hud-btn" title="Toggle Audio">🔊</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (ESC)">⏸</button>
+        <button id="btn-restart" class="hud-btn" title="Restart (R)">↻</button>
+      </div>
+    </header>
+
+    <main id="canvas-stage">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div id="overlay-root"></div>
+    </main>
+  </div>
+
+  <script defer src="js/input.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/stroboscope.js"></script>
+  <script defer src="js/gears.js"></script>
+  <script defer src="js/water.js"></script>
+  <script defer src="js/hazards.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
